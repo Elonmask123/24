@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>机构级财经资讯聚合 + 炒股日历 | Pro Market Intel</title>
+<meta name="color-scheme" content="dark light" />
+<style>
+  :root{
+    --bg:#0b0f14;--panel:#0e141b;--card:#111926;--muted:#9bb0c9;--text:#dce7f5;
+    --accent:#3ea6ff;--accent2:#7cffc4;--warn:#ffcc66;--bad:#ff6b6b;--good:#4cd964;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b0f14, #0a0e13 40%, #0b0f14);
+       color:var(--text);font:14px/1.6 system-ui,Segoe UI,Roboto,Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  header{position:sticky;top:0;z-index:30;background:rgba(11,15,20,.7);backdrop-filter:blur(12px);
+         border-bottom:1px solid #1b2430}
+  .bar{max-width:1320px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center}
+  .logo{font-weight:700;letter-spacing:.3px}
+  .logo b{color:var(--accent)}
+  .spacer{flex:1}
+  button, select, input[type="text"], input[type="datetime-local"], input[type="date"], textarea{
+    background:#0f1722;border:1px solid #223048;color:var(--text);border-radius:10px;padding:10px 12px;
+    box-shadow:var(--shadow);outline:none
+  }
+  button{cursor:pointer}
+  button.primary{background:linear-gradient(90deg,var(--accent),#6ec7ff);color:#07131f;font-weight:700;border:none}
+  button.ghost{background:transparent;border:1px dashed #2a3a52}
+  .pill{padding:6px 10px;border-radius:999px;background:#101826;border:1px solid #213049;color:var(--muted);font-size:12px}
+  main{max-width:1320px;margin:18px auto;padding:0 16px}
+  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+  @media (max-width:1200px){.grid2{grid-template-columns:1fr}}
+  .col{display:grid;grid-template-columns:1.1fr .9fr .9fr;gap:14px}
+  @media (max-width:1100px){.col{grid-template-columns:1fr}}
+  .col-title{grid-column:1/-1;background:linear-gradient(90deg,rgba(62,166,255,.15),rgba(124,255,196,.06));border:1px solid #1d2a3c;border-radius:14px;padding:10px 12px;font-weight:800}
+  section{background:linear-gradient(180deg,#0f1622,#0b121b);border:1px solid #1e2b3f;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  section header{position:relative;background:linear-gradient(90deg,rgba(62,166,255,.12),rgba(124,255,196,.05));border-bottom:1px solid #1d2a3c}
+  section header h2{margin:0;padding:14px 16px;font-size:16px}
+  .subheader{padding:8px 12px;background:rgba(255,255,255,.02);border-bottom:1px dashed #1d2a3c;color:#a9bfd8;font-size:13px}
+  .list{padding:10px 10px 14px}
+  article{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px;border-radius:12px}
+  article:hover{background:rgba(255,255,255,.03)}
+  .score{width:46px;height:46px;border-radius:12px;background:#0a1520;border:1px solid #233654;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .score.bad{border-color:#4a1e1e;color:#ff9b9b;background:rgba(255,0,0,.06)}
+  .score.good{border-color:#1e4530;color:#98ffcf;background:rgba(0,255,150,.06)}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+  .src{padding:2px 6px;border-radius:6px;border:1px solid #2a3a52;background:#0f1722}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:11px;padding:2px 6px;border-radius:999px;border:1px solid #29405b;color:#9fc6ff}
+  .warn{color:var(--warn)}
+  .footer{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-top:1px solid #1d2a3c}
+  .hint{color:var(--muted);font-size:12px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;border:1px solid #2a3a52;border-bottom-width:2px;border-radius:6px;padding:3px 6px;color:#b7c9de;background:#0c141f}
+  .empty{padding:18px;color:var(--muted)}
+  .toast{position:fixed;right:14px;bottom:14px;background:#0f1722;border:1px solid #274161;border-radius:12px;padding:10px 12px;color:#cfe3ff;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.25s}
+  .toast.show{opacity:1;transform:none}
+  .right-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .source-editor{display:none;gap:8px;flex-wrap:wrap}
+  .source-editor.show{display:flex}
+  input.small{width:220px}
+  .select-small{height:40px}
+  /* Calendar */
+  .calendar{background:linear-gradient(180deg,#0f1622,#0b121b);border:1px solid #1e2b3f;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .cal-head{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #1d2a3c}
+  .cal-head h3{margin:0;font-size:16px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px}
+  .cal-cell{border:1px solid #1e2b3f;border-radius:10px;min-height:88px;padding:6px 6px 4px;background:#0e1521;position:relative}
+  .cal-cell .d{font-size:12px;color:#9bb0c9}
+  .cal-cell.today{outline:2px solid var(--accent)}
+  .dot{width:6px;height:6px;border-radius:999px;background:#7cffc4;display:inline-block;margin-right:4px}
+  .cal-day-list{margin-top:6px;font-size:12px;max-height:56px;overflow:auto}
+  .cal-tools{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid #1d2a3c}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .mini{font-size:12px;padding:8px}
+  .cards{display:grid;gap:10px}
+  .card{background:#0e1622;border:1px solid #1e2b3f;border-radius:12px;padding:10px}
+  .hl{font-weight:700}
+  .warnline{border-left:3px solid var(--warn);padding-left:8px}
+  .pin{background:linear-gradient(90deg,rgba(124,255,196,.1),rgba(62,166,255,.08));border-bottom:1px solid #1a2a3d;padding:8px 10px}
+  .pin h3{margin:0 0 6px 0;font-size:14px}
+  .pin-list{display:grid;gap:6px}
+  .pin a{color:#dce7f5;text-decoration:none}
+  .placeholder{opacity:.75}
+</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="logo">Pro <b>Market</b> Intel</div>
+      <div class="pill" id="last-upd">最后更新：-</div>
+      <div class="spacer"></div>
+      <div class="right-tools">
+        <button id="btn-refresh" class="primary">手动刷新 ⟳</button>
+        <button id="btn-edit" class="ghost">管理来源</button>
+        <button id="btn-cal" class="ghost">📅 打开日历</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid2">
+    <!-- 左侧：新闻（国内/国外） -->
+    <div>
+      <div class="col">
+        <div class="col-title">🇨🇳 国内</div>
+        <section id="news-dom">
+          <header><h2>① 最新新闻（国内）</h2></header>
+          <div class="list" id="news-list-dom"><div class="empty">加载中…</div></div>
+        </section>
+        <section id="opinions-dom">
+          <header><h2>② 最新观点（国内）</h2></header>
+          <div class="subheader">（可在右上角添加国内券商/机构 RSS）</div>
+          <div class="pin" id="pin-opinion-dom"><h3>置顶精华</h3><div class="pin-list"></div></div>
+          <div class="list" id="opinions-list-dom"><div class="empty">加载中…</div></div>
+        </section>
+        <section id="research-dom">
+          <header><h2>③ 最新研报（国内）</h2></header>
+          <div class="pin" id="pin-research-dom"><h3>置顶精华</h3><div class="pin-list"></div></div>
+          <div class="list" id="research-list-dom"><div class="empty">加载中…</div></div>
+        </section>
+      </div>
+
+      <div class="col" style="margin-top:18px">
+        <div class="col-title">🌍 国外</div>
+        <section id="news-for">
+          <header><h2>① 最新新闻（国外）</h2></header>
+          <div class="list" id="news-list-for"><div class="empty">加载中…</div></div>
+        </section>
+        <section id="opinions-for">
+          <header><h2>② 最新观点（国外）</h2></header>
+          <div class="subheader">机构必达（摩根士丹利 / 高盛 / 彭博 至少各 1 条）</div>
+          <div class="pin" id="pin-opinion-for"><h3>置顶精华</h3><div class="pin-list"></div></div>
+          <div class="list" id="opinions-list-for"><div class="empty">加载中…</div></div>
+        </section>
+        <section id="research-for">
+          <header><h2>③ 最新研报（国外）</h2></header>
+          <div class="subheader">机构必达（摩根士丹利 / 高盛 / 彭博* 至少各 1 条）</div>
+          <div class="pin" id="pin-research-for"><h3>置顶精华</h3><div class="pin-list"></div></div>
+          <div class="list" id="research-list-for"><div class="empty">加载中…</div></div>
+          <div class="footer"><div class="hint">* 若某机构无公开 RSS，会展示占位并附其官网入口。</div></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 右侧：📅 炒股日历 -->
+    <div>
+      <section class="calendar" id="calendar">
+        <div class="cal-head">
+          <h3>📅 炒股日历</h3>
+          <div class="spacer"></div>
+          <button id="btn-today" class="mini">今天</button>
+          <button id="prev-month" class="mini">◀︎ 上月</button>
+          <div id="ym" class="pill">----</div>
+          <button id="next-month" class="mini">下月 ▶︎</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-tools">
+          <div class="row" style="flex:1">
+            <button id="add-once" class="mini">➕ 添加单次事件</button>
+            <button id="add-rule" class="mini">➕ 添加规则（如第3个周五）</button>
+            <input id="ics-url" class="small" placeholder="粘贴 ICS 链接（iCal）" />
+            <button id="import-ics" class="mini">⬇︎ 导入 ICS</button>
+          </div>
+          <div class="row">
+            <button id="insert-presets" class="ghost mini">一键插入示例规则</button>
+            <button id="clear-all" class="ghost mini">清空日历数据</button>
+          </div>
+        </div>
+        <div class="cards" style="padding:10px" id="today-cards"></div>
+      </section>
+
+      <!-- 来源管理面板 -->
+      <section style="margin-top:18px">
+        <header><h2>来源管理</h2></header>
+        <div class="source-editor" id="source-editor">
+          <input class="small" type="text" id="src-name" placeholder="来源名称（如：上交所公告）" />
+          <input class="small" type="text" id="src-url" placeholder="RSS 地址（支持 http/https）" />
+          <select id="src-region" class="select-small">
+            <option value="domestic">国内</option>
+            <option value="foreign">国外</option>
+          </select>
+          <select id="src-type" class="select-small">
+            <option value="news">新闻</option>
+            <option value="opinion">观点</option>
+            <option value="research">研报</option>
+          </select>
+          <button id="btn-add" class="primary">添加来源</button>
+        </div>
+        <div class="subheader">已预置若干国内来源位（示例见代码注释）；你可继续添加券商研究所/监管公告/媒体财经等 RSS。</div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">已刷新</div>
+
+<script>
+/** ====== 默认来源（可增删）：含区域（domestic/foreign）与类型（news/opinion/research） ====== */
+const DEFAULT_SOURCES = [
+  // --- 国外：媒体/观点/研报专栏 ---
+  { name: "Reuters Top",         url: "https://feeds.reuters.com/reuters/topNews",       type: "news",     region:"foreign" },
+  { name: "Reuters Business",    url: "https://feeds.reuters.com/reuters/businessNews",  type: "news",     region:"foreign" },
+  { name: "Reuters Markets",     url: "https://feeds.reuters.com/reuters/USmarketNews",  type: "news",     region:"foreign" },
+  { name: "Bloomberg Markets",   url: "https://feeds.bloomberg.com/markets/news.rss",    type: "news",     region:"foreign" },
+  { name: "Bloomberg Opinion",   url: "https://feeds.bloomberg.com/bview/news.rss",      type: "opinion",  region:"foreign" },
+  { name: "Morgan Stanley Ideas",url: "https://www.morganstanley.com/ideas/rss.xml",     type: "opinion",  region:"foreign" },
+  { name: "Goldman Sachs Insights", url: "https://www.goldmansachs.com/insights/rss.xml", type: "opinion", region:"foreign" },
+
+  // --- 国内：可再扩充（你可在“管理来源”继续添加券商/监管/媒体等） ---
+  { name: "HKEX News Releases", url: "https://www.hkex.com.hk/Services/RSS-Feeds/News-Releases?sc_lang=en",
+    type:"news", region:"domestic" },
+  { name: "HKEX Regulatory Announcements", url: "https://www.hkex.com.hk/Services/RSS-Feeds/regulatory-announcements?sc_lang=en",
+    type:"news", region:"domestic" },
+  { name: "China Daily BizChina", url: "http://www.chinadaily.com.cn/rss/bizchina_rss.xml",
+    type:"news", region:"domestic" },
+  // 你可以把以下“示例位”替换成可用 RSS：
+  // { name: "证监会要闻（示例）", url: "https://example.com/csrc-news.rss", type:"news", region:"domestic" },
+  // { name: "上交所公告（示例）", url: "https://example.com/sse-ann.rss", type:"news", region:"domestic" },
+  // { name: "中金公司研报（示例）", url: "https://example.com/cicc-research.rss", type:"research", region:"domestic" },
+];
+
+const STORAGE_KEY = "pmi.sources.v4";         // 新闻源存储 key
+const CAL_STORE_EVENTS = "pmi.calendar.events";
+const CAL_STORE_RULES  = "pmi.calendar.rules";
+const CAL_STORE_ICS    = "pmi.calendar.ics";
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+/** ====== 基础工具 ====== */
+const $ = (sel) => document.querySelector(sel);
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+function fmtTime(ts){ try{ const d=new Date(ts); const pad=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` }catch{ return "-"; } }
+function minutesDiff(a,b){ return Math.max(0,(a-b)/60000); }
+function escapeHTML(s){ return s?.replace?.(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))||s; }
+const tzOffset = new Date().getTimezoneOffset(); // 分钟
+
+/** 分类与打分关键词（新闻） */
+const KEYWORD_WEIGHTS = [
+  {k:/CPI|PPI|通胀|inflation|就业|失业|GDP|jobs report/i, w:7},
+  {k:/央行|加息|降息|rate hike|rate cut|利率|yield|FOMC|ECB|BoE|BoJ|PBOC|人民银行|dot plot|QE|QT/i, w:10},
+  {k:/关税|制裁|监管|regulation|SEC|CSRC|证监会/i, w:7},
+  {k:/earnings|业绩|profit|亏损|guidance|并购|M&A|重组|bankrupt|IPO/i, w:8},
+  {k:/downgrade|upgrade|评级|目标价|target price/i, w:9},
+  {k:/selloff|暴跌|暴涨|plunge|surge|limit down|circuit breaker/i, w:8},
+  {k:/中国|A股|沪深|上交所|深交所|北交所|人民币|地产|PBOC|国务院|国常会/i, w:7},
+];
+const OPINION_HINTS = /(opinion|view|views|strategy|note|commentary|研判|策略|观点|解读)/i;
+const RESEARCH_HINTS = /(research|analysis|report|whitepaper|primer|deep dive|评级|目标价|研报|覆盖|上调|下调)/i;
+const DOMESTIC_HINTS = /(中国|A股|沪深|上交所|深交所|北交所|科创板|人民币|证监会|PBOC|央行|国常会|国务院|中国香港|内地|大陆)/i;
+
+/** ============ RSS 抓取解析（通过公共代理避免 CORS） ============ */
+async function fetchViaProxy(url){
+  const proxied = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+  const res = await fetch(proxied, { headers:{'x-requested-with':'pmi'} });
+  if(!res.ok) throw new Error(`Fetch failed ${res.status}`);
+  return await res.text();
+}
+function parseRSS(xmlText, srcName){
+  let doc; try{ doc=new DOMParser().parseFromString(xmlText,"text/xml"); }catch{ return []; }
+  const items = Array.from(doc.querySelectorAll("item, entry")).map(el=>{
+    const get = (sel)=> el.querySelector(sel)?.textContent?.trim();
+    const title = get("title") || "";
+    const link = get("link") || el.querySelector("link")?.getAttribute("href") || "";
+    const pub = get("pubDate") || get("updated") || get("published") || "";
+    const desc = get("description") || get("summary") || "";
+    return { title, link, pubDate: pub, desc, source: srcName };
+  });
+  return items;
+}
+function scoreItem(it){
+  let impact=2;
+  const text = `${it.title} ${it.desc}`.slice(0,2000);
+  for(const r of KEYWORD_WEIGHTS){ if(r.k.test(text)) impact+=r.w; }
+  if(OPINION_HINTS.test(text)) impact+=2;
+  if(RESEARCH_HINTS.test(text)) impact+=3;
+  const t=new Date(it.pubDate||Date.now()); const m=minutesDiff(Date.now(),t);
+  const timeScore = Math.max(0, 10 - Math.log(1+m));
+  const total = impact*0.65 + timeScore*0.35;
+  return { impact:Math.round(impact), timeScore:Math.round(timeScore*10)/10, total:Math.round(total*10)/10 };
+}
+function renderList(sel, items){
+  const box=$(sel);
+  if(!items.length){ box.innerHTML=`<div class="empty">暂无数据</div>`; return; }
+  box.innerHTML="";
+  for(const it of items){
+    const tagList=[];
+    if(/downgrade|upgrade|评级|目标价/i.test(it.title+it.desc)) tagList.push("评级/目标价");
+    if(/earnings|业绩|profit|亏损|guidance/i.test(it.title+it.desc)) tagList.push("业绩");
+    if(/CPI|PPI|利率|央行|FOMC|BoJ|PBOC|ECB|BoE|通胀|GDP/i.test(it.title+it.desc)) tagList.push("宏观");
+    if(/China|中国|A股|上交所|深交所/i.test(it.title+it.desc)) tagList.push("中国相关");
+    const cls = it.impact>=12 ? "score bad" : it.impact<=6 ? "score good" : "score";
+    const html = `
+      <article>
+        <div class="${cls}" title="影响分：${it.impact}｜时间分：${it.timeScore}"> ${Math.round(it.total)} </div>
+        <div>
+          <a href="${it.link}" target="_blank" style="color:var(--text);text-decoration:none;font-weight:700">
+            ${escapeHTML(it.title || "[无标题]")}
+          </a>
+          <div class="meta">
+            <span class="src">${escapeHTML(it.source||"")}</span>
+            <span>${fmtTime(new Date(it.pubDate||Date.now()))}</span>
+            <span class="warn">影响分 ${it.impact}</span>
+          </div>
+          <div class="tags">${tagList.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+        </div>
+      </article>`;
+    box.insertAdjacentHTML("beforeend", html);
+  }
+}
+function mergeSources(holder){
+  const disabled=new Set(holder.disabled||[]);
+  const customs=holder.custom||[];
+  const base=DEFAULT_SOURCES.filter(s=>!disabled.has(s.name));
+  const merged=[...base];
+  for(const c of customs){ if(!disabled.has(c.name)) merged.push(c); }
+  return merged;
+}
+
+/** ====== 机构必达：为每个机构至少挑 1 条；若没有则占位 + 链接 ====== */
+function ensurePins(items, institutions, fallbackLinks){
+  const picked = [], used = new Set();
+  for(const inst of institutions){
+    const found = items.find(x => new RegExp(inst, "i").test(x.source) || new RegExp(inst, "i").test(x.title));
+    if(found){ picked.push(found); used.add(found.link); }
+    else{
+      picked.push({ title:`${inst} 暂无可抓取的最新条目`, link:fallbackLinks[inst]||"#",
+        pubDate:new Date().toISOString(), source:inst, impact:0, timeScore:0, total:0, __placeholder:true });
+    }
+  }
+  const rest = items.filter(x => !used.has(x.link));
+  return { pins:picked, rest };
+}
+function renderPins(sel, pins){
+  const box=$(sel);
+  box.innerHTML = "";
+  if(!pins.length){ box.innerHTML = `<div class="placeholder">暂无指定机构置顶条目</div>`; return; }
+  for(const it of pins){
+    const isPh = it.__placeholder;
+    const title = isPh ? it.title : it.title || "[无标题]";
+    box.insertAdjacentHTML("beforeend",
+      `<div>• <a ${isPh?'class="placeholder"':''} href="${it.link}" target="_blank">${escapeHTML(title)}</a>
+       <span class="src" style="margin-left:6px">${escapeHTML(it.source)}</span></div>`);
+  }
+}
+
+/** ============ 炒股日历：核心 ============ */
+const WEEKDAYS = ["日","一","二","三","四","五","六"];
+function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+function endOfMonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0); }
+function ymd(d){ const pad=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+// 存储结构
+function loadJSON(key, def){ try{ return JSON.parse(localStorage.getItem(key)||"") ?? def }catch{ return def } }
+function saveJSON(key, v){ localStorage.setItem(key, JSON.stringify(v)); }
+
+// 计算“规则型事件”——目前支持：每月第 n 个周 X、固定每月某日
+function generateRuleEvents(rule, fromDate, toDate){
+  const res=[];
+  const cur = new Date(fromDate);
+  while(cur <= toDate){
+    const y=cur.getFullYear(), m=cur.getMonth();
+    if(rule.kind==="nth-weekday"){ // 每月第 n 个周 X
+      const { nth, weekday, summary, tag } = rule;
+      // 找到当月第一天的星期几
+      const first = new Date(y, m, 1);
+      let day = 1 + ((7 + weekday - first.getDay())%7) + (nth-1)*7;
+      if(day<= new Date(y, m+1, 0).getDate()){
+        const dt = new Date(y, m, day, rule.hour||0, rule.minute||0);
+        if(dt>=fromDate && dt<=toDate) res.push({ date:dt, summary, tag, source:"规则", kind:"rule" });
+      }
+    }else if(rule.kind==="month-day"){ // 每月某日
+      const { day, summary, tag } = rule;
+      const daysInMonth = new Date(y, m+1, 0).getDate();
+      const dd = Math.min(day, daysInMonth);
+      const dt = new Date(y, m, dd, rule.hour||0, rule.minute||0);
+      if(dt>=fromDate && dt<=toDate) res.push({ date:dt, summary, tag, source:"规则", kind:"rule" });
+    }
+    // 下月
+    cur.setMonth(cur.getMonth()+1); cur.setDate(1);
+  }
+  return res;
+}
+
+// 解析 ICS（简化版：DTSTART, SUMMARY, LOCATION, DESCRIPTION；忽略复杂 RRULE）
+function parseICS(text){
+  const lines = text.split(/\r?\n/);
+  const events=[]; let ev=null;
+  function parseDate(s){
+    // 支持 DTSTART:20250927 或 20250927T130000Z / 本地时间
+    const m = s.match(/(\d{4})(\d{2})(\d{2})(T(\d{2})(\d{2})(\d{2})(Z)?)*?/);
+    if(!m) return null;
+    const [_,y,mo,d, __t,hh="00",mm="00",ss="00", z] = m;
+    if(z==="Z") return new Date(Date.UTC(+y, +mo-1, +d, +hh, +mm, +ss));
+    return new Date(+y, +mo-1, +d, +hh, +mm, +ss);
+  }
+  for(const raw of lines){
+    const line = raw.trim();
+    if(line==="BEGIN:VEVENT"){ ev={}; }
+    else if(line==="END:VEVENT"){ if(ev.DTSTART && ev.SUMMARY){ events.push(ev); } ev=null; }
+    else if(ev){
+      const idx=line.indexOf(":"); if(idx>0){
+        const key=line.slice(0,idx).split(";")[0]; const val=line.slice(idx+1);
+        ev[key]= (key==="DTSTART"||key.startsWith("DTSTART")) ? parseDate(val) : val;
+        if(key==="SUMMARY") ev.SUMMARY = val;
+        if(key==="LOCATION") ev.LOCATION = val;
+        if(key==="DESCRIPTION") ev.DESCRIPTION = val;
+      }
+    }
+  }
+  return events.filter(e=>e.DTSTART && e.SUMMARY).map(e=>({
+    date:e.DTSTART, summary:e.SUMMARY, location:e.LOCATION||"", desc:e.DESCRIPTION||"", source:"ICS", kind:"ics"
+  }));
+}
+
+async function importICS(url){
+  try{
+    const proxied = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+    const text = await (await fetch(proxied)).text();
+    const evs = parseICS(text);
+    const old = loadJSON(CAL_STORE_ICS, []);
+    saveJSON(CAL_STORE_ICS, [...old, ...evs]);
+    toast(`已导入 ${evs.length} 条 ICS 事件`);
+    renderCalendar();
+  }catch(e){
+    console.error(e);
+    toast("ICS 导入失败");
+  }
+}
+
+// 生成某月所有事件：手动 + 规则 + ICS
+function eventsInRange(fromDate, toDate){
+  const once = loadJSON(CAL_STORE_EVENTS, []);
+  const rules = loadJSON(CAL_STORE_RULES, []);
+  const ics   = loadJSON(CAL_STORE_ICS, []);
+  const res=[...ics.filter(e=>e.date>=fromDate && e.date<=toDate)];
+  // 规则
+  for(const r of rules){ res.push(...generateRuleEvents(r, fromDate, toDate)); }
+  // 单次
+  for(const e of once){ const d=new Date(e.date); if(d>=fromDate && d<=toDate) res.push({...e, date:d}); }
+  // 排序
+  res.sort((a,b)=> a.date-b.date);
+  return res;
+}
+
+// 渲染月历
+let currentMonth = new Date();
+function renderCalendar(){
+  const head = $("#ym");
+  head.textContent = `${currentMonth.getFullYear()} 年 ${currentMonth.getMonth()+1} 月`;
+  const grid = $("#cal-grid"); grid.innerHTML="";
+  const s = startOfMonth(currentMonth);
+  const e = endOfMonth(currentMonth);
+  const firstWeekday = s.getDay();
+  const totalCells = firstWeekday + e.getDate();
+  const from = new Date(s.getFullYear(), s.getMonth(), 1);
+  const to   = new Date(s.getFullYear(), s.getMonth()+1, 0, 23,59,59);
+
+  const all = eventsInRange(from, to);
+  const byDay = {};
+  for(const ev of all){
+    const key = ymd(ev.date);
+    (byDay[key] = byDay[key] || []).push(ev);
+  }
+
+  for(let i=0;i<totalCells;i++){
+    const cell = document.createElement("div");
+    if(i<firstWeekday){ cell.className="cal-cell"; cell.style.visibility="hidden"; grid.appendChild(cell); continue; }
+    const day = i-firstWeekday+1;
+    const d = new Date(s.getFullYear(), s.getMonth(), day);
+    const key = ymd(d);
+    cell.className = "cal-cell" + (ymd(new Date())===key ? " today" : "");
+    cell.innerHTML = `<div class="d">${day}（${WEEKDAYS[d.getDay()]}）</div><div class="cal-day-list" id="dl-${key}"></div>`;
+    grid.appendChild(cell);
+
+    const list = byDay[key]||[];
+    for(const ev of list.slice(0,4)){
+      const tag = ev.tag ? `<span class="pill" style="margin-right:4px">${escapeHTML(ev.tag)}</span>`:"";
+      $(`#dl-${key}`).insertAdjacentHTML("beforeend",
+        `<div><span class="dot"></span>${tag}${escapeHTML(ev.summary)}</div>`);
+    }
+    if(list.length>4){
+      $(`#dl-${key}`).insertAdjacentHTML("beforeend", `<div class="muted">…… 共 ${list.length} 项</div>`);
+    }
+    // 点击弹出当天详细
+    cell.addEventListener("click", ()=>showDayDetail(d, byDay[key]||[]));
+  }
+
+  // 今天卡片
+  showDayDetail(new Date(), byDay[ymd(new Date())]||[]);
+}
+
+function showDayDetail(date, list){
+  const box = $("#today-cards"); box.innerHTML="";
+  box.insertAdjacentHTML("beforeend",
+    `<div class="card"><div class="hl">📆 ${ymd(date)} （${WEEKDAYS[date.getDay()]}）</div>
+     <div class="hint">当天主要事项：</div></div>`);
+  if(!list.length){
+    box.insertAdjacentHTML("beforeend", `<div class="card">暂无事件。你可以：导入 ICS、添加规则（如第3个周五）、或添加单次事件。</div>`);
+    return;
+  }
+  for(const ev of list){
+    const time = `${String(new Date(ev.date).getHours()).padStart(2,"0")}:${String(new Date(ev.date).getMinutes()).padStart(2,"0")}`;
+    box.insertAdjacentHTML("beforeend",
+      `<div class="card ${/FOMC|议息|利率|CPI|GDP|非农|PMI|期货|交割/i.test(ev.summary) ? 'warnline':''}">
+        <div><span class="pill">${time}</span> <span class="hl">${escapeHTML(ev.summary)}</span>
+        ${ev.location?`<span class="pill" style="margin-left:6px">地点：${escapeHTML(ev.location)}</span>`:""}
+        ${ev.tag?`<span class="pill" style="margin-left:6px">${escapeHTML(ev.tag)}</span>`:""}
+        </div>
+        ${ev.desc?`<div class="hint" style="margin-top:6px">${escapeHTML(ev.desc)}</div>`:""}
+      </div>`);
+  }
+}
+
+/** 添加事件 / 规则 / 预置 */
+function addOnceEvent(){
+  const date = prompt("输入日期时间（本地）：YYYY-MM-DDTHH:mm，例如 2025-09-27T20:30");
+  if(!date) return;
+  const summary = prompt("事件标题（如：美国 CPI 公布）") || "未命名事件";
+  const tag = prompt("标签（可空，如：宏观/期货/公司）") || "";
+  const location = prompt("地点（可空）") || "";
+  const desc = prompt("描述（可空）") || "";
+  const list = loadJSON(CAL_STORE_EVENTS, []);
+  list.push({ date:new Date(date), summary, tag, location, desc, source:"手动", kind:"once" });
+  saveJSON(CAL_STORE_EVENTS, list);
+  renderCalendar(); toast("已添加");
+}
+function addRule(){
+  const kind = prompt("规则类型：nth（每月第 N 个周 X）或 mday（每月固定日）", "nth");
+  if(!kind) return;
+  let rule=null;
+  if(kind==="nth"){
+    const nth = +prompt("第几（1~5）", "3"); const weekday = +prompt("周几（0=日...6=六）", "5");
+    const hh = +prompt("小时（0~23）", "16"); const mm = +prompt("分钟（0~59）", "0");
+    const summary = prompt("事件标题（如：期权/股指到期日）", "期权/股指到期日") || "规则事件";
+    const tag = prompt("标签（如：期货/到期）", "期货/到期") || "";
+    rule = { kind:"nth-weekday", nth, weekday, hour:hh, minute:mm, summary, tag };
+  }else{
+    const day = +prompt("每月几号（1~31）", "15");
+    const hh = +prompt("小时（0~23）", "21"); const mm = +prompt("分钟（0~59）", "30");
+    const summary = prompt("事件标题（如：月度经济数据窗口）", "月度经济数据窗口") || "规则事件";
+    const tag = prompt("标签（如：宏观）", "宏观") || "";
+    rule = { kind:"month-day", day, hour:hh, minute:mm, summary, tag };
+  }
+  const rules = loadJSON(CAL_STORE_RULES, []);
+  rules.push(rule); saveJSON(CAL_STORE_RULES, rules);
+  renderCalendar(); toast("已添加规则");
+}
+function insertPresetRules(){
+  const rules = loadJSON(CAL_STORE_RULES, []);
+  // ① 每月第3个周五（16:00）：常见期权/股指到期（示例）
+  rules.push({ kind:"nth-weekday", nth:3, weekday:5, hour:16, minute:0, summary:"常见期权/股指到期（示例）", tag:"期货/到期" });
+  // ② 每月第2个周二（21:30）：美国 CPI 预留窗口（示例，实际以 ICS 为准）
+  rules.push({ kind:"nth-weekday", nth:2, weekday:2, hour:21, minute:30, summary:"美国 CPI（示例占位，请以官方 ICS 覆盖）", tag:"宏观" });
+  // ③ 每月最后一个周五（16:00）：A 股相关交割占位（示例）
+  rules.push({ kind:"nth-weekday", nth:5, weekday:5, hour:16, minute:0, summary:"A 股合约交割（示例占位）", tag:"期货/到期" });
+  saveJSON(CAL_STORE_RULES, rules);
+  renderCalendar(); toast("已插入示例规则（请用官方 ICS 覆盖以确保准确）");
+}
+
+/** ============ 主流程：加载新闻、渲染日历 ============ */
+async function loadAllNews(){
+  const holder=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||{custom:[],disabled:[]};
+  const sources=mergeSources(holder);
+  const rawItems=[]; const failures=[];
+
+  for(const s of sources){
+    try{
+      const txt=await fetchViaProxy(s.url);
+      const items=parseRSS(txt, s.name).map(x=>({...x, prefType:s.type||"news", sourceRegion:s.region||"foreign"}));
+      rawItems.push(...items);
+    }catch(e){ console.warn("Source failed:", s.name, e); failures.push(s.name); }
+  }
+
+  const enriched = rawItems.map(it=>{
+    const sc=scoreItem(it);
+    const text=`${it.title} ${it.desc}`;
+    const kind = (it.prefType==="research" || RESEARCH_HINTS.test(text)) ? "research"
+               : (it.prefType==="opinion"  || OPINION_HINTS.test(text))  ? "opinion"
+               : "news";
+    let region = it.sourceRegion || "foreign";
+    if(DOMESTIC_HINTS.test(text)) region = "domestic";
+    return { ...it, kind, region, ...sc };
+  });
+
+  const by = () => (a,b)=> b.total - a.total || new Date(b.pubDate)-new Date(a.pubDate);
+
+  const domNews = enriched.filter(x=>x.region==="domestic" && x.kind==="news").sort(by());
+  const domOps  = enriched.filter(x=>x.region==="domestic" && x.kind==="opinion").sort(by());
+  const domRpt  = enriched.filter(x=>x.region==="domestic" && x.kind==="research").sort(by());
+  const forNews = enriched.filter(x=>x.region==="foreign" && x.kind==="news").sort(by());
+  const forOps  = enriched.filter(x=>x.region==="foreign" && x.kind==="opinion").sort(by());
+  const forRpt  = enriched.filter(x=>x.region==="foreign" && x.kind==="research").sort(by());
+
+  // 机构必达（国外）
+  const institutions = ["Morgan Stanley","Goldman Sachs","Bloomberg"];
+  const fallbackOpinion = {
+    "Morgan Stanley":"https://www.morganstanley.com/insights/",
+    "Goldman Sachs": "https://www.goldmansachs.com/insights/",
+    "Bloomberg":     "https://www.bloomberg.com/opinion"
+  };
+  const fallbackResearch = {
+    "Morgan Stanley":"https://www.morganstanley.com/insights/",
+    "Goldman Sachs": "https://www.goldmansachs.com/insights/",
+    "Bloomberg":     "https://www.bloomberg.com/bloomberg-intelligence"
+  };
+  const opPinsFor = ensurePins(forOps, institutions, fallbackOpinion);
+  const rpPinsFor = ensurePins(forRpt, institutions, fallbackResearch);
+
+  // 国内“置顶精华”目前留空（你可在管理来源里添加国内券商后自动生效）
+  renderPins("#pin-opinion-for .pin-list", opPinsFor.pins);
+  renderPins("#pin-research-for .pin-list", rpPinsFor.pins);
+  renderPins("#pin-opinion-dom .pin-list", []);
+  renderPins("#pin-research-dom .pin-list", []);
+
+  // 渲染列表
+  renderList("#news-list-dom", domNews.slice(0,60));
+  renderList("#opinions-list-dom", opPinsFor.rest.slice(0,40)); // 让国外观点剩余做参考（国内观点需你添加来源）
+  renderList("#research-list-dom", rpPinsFor.rest.slice(0,40));
+  renderList("#news-list-for", forNews.slice(0,60));
+  renderList("#opinions-list-for", opPinsFor.rest.slice(0,40));
+  renderList("#research-list-for", rpPinsFor.rest.slice(0,40));
+
+  $("#last-upd").textContent = "最后更新：" + fmtTime(new Date());
+  if(failures.length) toast(`部分来源无法访问：${failures.join(", ")}`); else toast("已刷新");
+}
+
+/** 交互与初始化 */
+function initSourceEditor(){
+  $("#btn-edit").addEventListener("click", ()=> {
+    const el=$("#source-editor"); el.classList.toggle("show");
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  $("#btn-add").addEventListener("click", ()=>{
+    const name=$("#src-name").value.trim();
+    const url=$("#src-url").value.trim();
+    const region=$("#src-region").value;
+    const type=$("#src-type").value;
+    if(!name || !/^https?:\/\//i.test(url)){ toast("请填写正确的名称和 RSS 地址"); return; }
+    const holder=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||{custom:[],disabled:[]};
+    holder.custom=holder.custom||[];
+    holder.custom = holder.custom.filter(x=>x.name!==name);
+    holder.custom.push({ name, url, type, region });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(holder));
+    $("#src-name").value=""; $("#src-url").value="";
+    toast("已添加来源"); loadAllNews();
+  });
+}
+function initCalendarUX(){
+  $("#btn-cal").addEventListener("click", ()=> $("#calendar").scrollIntoView({behavior:"smooth"}));
+  $("#btn-today").addEventListener("click", ()=> { currentMonth=new Date(); renderCalendar(); });
+  $("#prev-month").addEventListener("click", ()=> { currentMonth.setMonth(currentMonth.getMonth()-1); renderCalendar(); });
+  $("#next-month").addEventListener("click", ()=> { currentMonth.setMonth(currentMonth.getMonth()+1); renderCalendar(); });
+  $("#add-once").addEventListener("click", addOnceEvent);
+  $("#add-rule").addEventListener("click", addRule);
+  $("#insert-presets").addEventListener("click", insertPresetRules);
+  $("#clear-all").addEventListener("click", ()=>{ if(confirm("确认清空所有日历数据（手动/规则/ICS）？")){ saveJSON(CAL_STORE_EVENTS,[]); saveJSON(CAL_STORE_RULES,[]); saveJSON(CAL_STORE_ICS,[]); renderCalendar(); }});
+  $("#import-ics").addEventListener("click", async ()=>{
+    const url = $("#ics-url").value.trim(); if(!/^https?:\/\//i.test(url)){ toast("请粘贴有效的 ICS 链接"); return; }
+    await importICS(url); $("#ics-url").value="";
+  });
+}
+
+/** 自动刷新新闻 + 初始化启动 */
+function initAuto(){
+  $("#btn-refresh").addEventListener("click", loadAllNews);
+  document.addEventListener("keydown", (e)=>{ if(e.key.toLowerCase()==="r"){ e.preventDefault(); loadAllNews(); }});
+  setInterval(loadAllNews, REFRESH_INTERVAL_MS);
+}
+
+(async function start(){
+  if(!localStorage.getItem(STORAGE_KEY)){ localStorage.setItem(STORAGE_KEY, JSON.stringify({ custom:[], disabled:[] })); }
+  initSourceEditor();
+  initCalendarUX();
+  initAuto();
+  await loadAllNews();
+  renderCalendar();
+})();
+</script>
+</body>
+</html>
